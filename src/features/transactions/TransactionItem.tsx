@@ -1,0 +1,64 @@
+import { Button } from '@/components/ui/Button'
+import { transactionErrorMessage } from '@/features/transactions/errors'
+import { useDeleteTransaction } from '@/features/transactions/hooks'
+import { cn } from '@/lib/cn'
+import { formatDate } from '@/lib/date'
+import { formatCurrency } from '@/lib/format'
+import type { Transaction } from '@/types/transaction'
+
+interface TransactionItemProps {
+  transaction: Transaction
+  categoryName: string
+  isEditing: boolean
+  onEdit: () => void
+}
+
+export function TransactionItem({
+  transaction,
+  categoryName,
+  isEditing,
+  onEdit,
+}: TransactionItemProps) {
+  const remove = useDeleteTransaction()
+  const isIncome = transaction.type === 'income'
+  const amount = `${isIncome ? '+' : '-'}${formatCurrency(transaction.amount)}`
+
+  function handleDelete() {
+    if (!window.confirm(`Delete "${categoryName}" ${amount}?`)) return
+    remove.mutate(transaction.id)
+  }
+
+  return (
+    <li className={cn('py-2', isEditing && 'bg-slate-50')}>
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+        <span className="w-14 shrink-0 text-sm text-slate-500">{formatDate(transaction.date)}</span>
+        <div className="min-w-0 flex-1">
+          <p className="truncate">{categoryName}</p>
+          {transaction.note && (
+            <p className="truncate text-sm text-slate-500">{transaction.note}</p>
+          )}
+        </div>
+        <span className={cn('font-medium tabular-nums', isIncome ? 'text-income' : 'text-expense')}>
+          {amount}
+        </span>
+        <div className="flex gap-1">
+          {/* Both are locked while this row is open in the form. */}
+          <Button variant="ghost" size="sm" onClick={onEdit} disabled={isEditing}>
+            Edit
+          </Button>
+          <Button
+            variant="danger"
+            size="sm"
+            onClick={handleDelete}
+            disabled={isEditing || remove.isPending}
+          >
+            Delete
+          </Button>
+        </div>
+      </div>
+      {remove.error && (
+        <p className="mt-1 text-xs text-expense">{transactionErrorMessage(remove.error)}</p>
+      )}
+    </li>
+  )
+}

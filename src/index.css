@@ -1,0 +1,15 @@
+@import 'tailwindcss';
+
+/* Design tokens — usable as classes: bg-income, text-expense, ... */
+@theme {
+  --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif;
+
+  --color-income: oklch(0.65 0.17 150);
+  --color-expense: oklch(0.63 0.22 25);
+}
+
+@layer base {
+  body {
+    @apply bg-slate-50 text-slate-900 antialiased;
+  }
+}

@@ -1,0 +1,26 @@
+import { createBrowserRouter } from 'react-router'
+import { AppLayout } from '@/components/layout/AppLayout'
+import { RequireAuth } from '@/features/auth/RequireAuth'
+import { CategoriesPage } from '@/pages/CategoriesPage'
+import { DashboardPage } from '@/pages/DashboardPage'
+import { LoginPage } from '@/pages/LoginPage'
+import { NotFoundPage } from '@/pages/NotFoundPage'
+import { TransactionsPage } from '@/pages/TransactionsPage'
+
+export const router = createBrowserRouter([
+  { path: '/login', element: <LoginPage /> },
+  {
+    path: '/',
+    element: (
+      <RequireAuth>
+        <AppLayout />
+      </RequireAuth>
+    ),
+    children: [
+      { index: true, element: <DashboardPage /> },
+      { path: 'transactions', element: <TransactionsPage /> },
+      { path: 'categories', element: <CategoriesPage /> },
+      { path: '*', element: <NotFoundPage /> },
+    ],
+  },
+])
