@@ -2,22 +2,26 @@ import { Button } from '@/components/ui/Button'
 import { transactionErrorMessage } from '@/features/transactions/errors'
 import { useDeleteTransaction } from '@/features/transactions/hooks'
 import { cn } from '@/lib/cn'
-import { formatDate } from '@/lib/date'
+import { formatDate, formatFullDate } from '@/lib/date'
 import { formatCurrency } from '@/lib/format'
 import type { Transaction } from '@/types/transaction'
 
 interface TransactionItemProps {
   transaction: Transaction
   categoryName: string
-  isEditing: boolean
-  onEdit: () => void
+  isEditing?: boolean
+  /** Omit to render a read-only row without Edit/Delete. */
+  onEdit?: () => void
+  /** Show the year in the date, for lists that can span several years. */
+  showYear?: boolean
 }
 
 export function TransactionItem({
   transaction,
   categoryName,
-  isEditing,
+  isEditing = false,
   onEdit,
+  showYear = false,
 }: TransactionItemProps) {
   const remove = useDeleteTransaction()
   const isIncome = transaction.type === 'income'
@@ -31,7 +35,9 @@ export function TransactionItem({
   return (
     <li className={cn('py-2', isEditing && 'bg-slate-50')}>
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-        <span className="w-14 shrink-0 text-sm text-slate-500">{formatDate(transaction.date)}</span>
+        <span className={cn('shrink-0 text-sm text-slate-500', showYear ? 'w-24' : 'w-14')}>
+          {showYear ? formatFullDate(transaction.date) : formatDate(transaction.date)}
+        </span>
         <div className="min-w-0 flex-1">
           <p className="truncate">{categoryName}</p>
           {transaction.note && (
@@ -41,20 +47,22 @@ export function TransactionItem({
         <span className={cn('font-medium tabular-nums', isIncome ? 'text-income' : 'text-expense')}>
           {amount}
         </span>
-        <div className="flex gap-1">
-          {/* Both are locked while this row is open in the form. */}
-          <Button variant="ghost" size="sm" onClick={onEdit} disabled={isEditing}>
-            Edit
-          </Button>
-          <Button
-            variant="danger"
-            size="sm"
-            onClick={handleDelete}
-            disabled={isEditing || remove.isPending}
-          >
-            Delete
-          </Button>
-        </div>
+        {onEdit && (
+          <div className="flex gap-1">
+            {/* Both are locked while this row is open in the form. */}
+            <Button variant="ghost" size="sm" onClick={onEdit} disabled={isEditing}>
+              Edit
+            </Button>
+            <Button
+              variant="danger"
+              size="sm"
+              onClick={handleDelete}
+              disabled={isEditing || remove.isPending}
+            >
+              Delete
+            </Button>
+          </div>
+        )}
       </div>
       {remove.error && (
         <p className="mt-1 text-xs text-expense">{transactionErrorMessage(remove.error)}</p>
