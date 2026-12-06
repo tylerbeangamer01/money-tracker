@@ -1,4 +1,5 @@
 import { Card } from '@/components/ui/Card'
+import type { PayerFilter } from '@/features/contacts/payer'
 import type { CategoryTotal } from '@/features/reports/api'
 import { useReportSummary } from '@/features/reports/hooks'
 import { cn } from '@/lib/cn'
@@ -8,6 +9,7 @@ import type { TransactionType } from '@/types/transaction'
 interface ReportSummaryProps {
   startDate: string
   endDate: string
+  payer: PayerFilter
   categoryNames: Map<string, string>
 }
 
@@ -15,8 +17,8 @@ function sum(rows: CategoryTotal[]) {
   return rows.reduce((acc, r) => acc + r.total, 0)
 }
 
-export function ReportSummary({ startDate, endDate, categoryNames }: ReportSummaryProps) {
-  const { data, isPending, error } = useReportSummary(startDate, endDate)
+export function ReportSummary({ startDate, endDate, payer, categoryNames }: ReportSummaryProps) {
+  const { data, isPending, error } = useReportSummary(startDate, endDate, payer)
 
   if (isPending) return <p className="text-slate-500">Loading…</p>
   if (error) return <p className="text-expense">Failed to load report: {error.message}</p>

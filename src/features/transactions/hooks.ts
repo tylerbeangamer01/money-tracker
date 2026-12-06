@@ -6,6 +6,7 @@ import {
   listTransactionsInRange,
   updateTransaction,
 } from '@/features/transactions/api'
+import { serializePayer, type PayerFilter } from '@/features/contacts/payer'
 
 export const transactionsQueryKey = ['transactions'] as const
 
@@ -19,12 +20,21 @@ export function useTransactions(month: string) {
 export function useTransactionsInRange(
   startDate: string,
   endDate: string,
+  payer: PayerFilter,
   page: number,
   pageSize: number,
 ) {
   return useQuery({
-    queryKey: [...transactionsQueryKey, 'range', startDate, endDate, page, pageSize],
-    queryFn: () => listTransactionsInRange(startDate, endDate, page, pageSize),
+    queryKey: [
+      ...transactionsQueryKey,
+      'range',
+      startDate,
+      endDate,
+      serializePayer(payer),
+      page,
+      pageSize,
+    ],
+    queryFn: () => listTransactionsInRange(startDate, endDate, payer, page, pageSize),
     // Keep showing the current page while the next one loads.
     placeholderData: keepPreviousData,
   })

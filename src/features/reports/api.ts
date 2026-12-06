@@ -1,3 +1,4 @@
+import { payerPaidBy, type PayerFilter } from '@/features/contacts/payer'
 import { supabase } from '@/lib/supabase'
 import type { Report, ReportInsert, TransactionType } from '@/types/transaction'
 
@@ -48,10 +49,14 @@ export async function deleteReport(id: string) {
 }
 
 /** Income/expense totals per category between two dates, both inclusive. */
-export async function getReportSummary(startDate: string, endDate: string) {
+export async function getReportSummary(startDate: string, endDate: string, payer: PayerFilter) {
+  const paidBy = payerPaidBy(payer)
   const { data, error } = await supabase.rpc('report_summary', {
     p_start_date: startDate,
     p_end_date: endDate,
+    p_filter_payer: paidBy !== undefined,
+    // Omitted (SQL default null) when filtering on "paid by me".
+    ...(paidBy ? { p_paid_by: paidBy } : {}),
   })
   if (error) throw error
   return data.map((row): CategoryTotal => ({

@@ -47,6 +47,7 @@ export type Database = {
           type: Database["public"]["Enums"]["transaction_type"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -63,6 +64,67 @@ export type Database = {
         }
         Relationships: []
       }
+      contacts: {
+        Row: {
+          created_at: string
+          id: string
+          name: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          name: string
+          user_id?: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          name?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      repayments: {
+        Row: {
+          amount: number
+          contact_id: string
+          created_at: string
+          date: string
+          id: string
+          note: string | null
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          amount: number
+          contact_id: string
+          created_at?: string
+          date?: string
+          id?: string
+          note?: string | null
+          user_id?: string
+        }
+        Update: {
+          amount?: number
+          contact_id?: string
+          created_at?: string
+          date?: string
+          id?: string
+          note?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "repayments_contact_id_user_id_fkey"
+            columns: ["contact_id", "user_id"]
+            isOneToOne: false
+            referencedRelation: "contacts"
+            referencedColumns: ["id", "user_id"]
+          },
+        ]
+      }
       reports: {
         Row: {
           created_at: string
@@ -72,6 +134,7 @@ export type Database = {
           start_date: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           end_date: string
@@ -98,9 +161,12 @@ export type Database = {
           date: string
           id: string
           note: string | null
+          paid_by: string | null
+          share_percent: number
           type: Database["public"]["Enums"]["transaction_type"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           amount: number
           category_id: string
@@ -108,6 +174,8 @@ export type Database = {
           date?: string
           id?: string
           note?: string | null
+          paid_by?: string | null
+          share_percent?: number
           type: Database["public"]["Enums"]["transaction_type"]
           user_id?: string
         }
@@ -118,6 +186,8 @@ export type Database = {
           date?: string
           id?: string
           note?: string | null
+          paid_by?: string | null
+          share_percent?: number
           type?: Database["public"]["Enums"]["transaction_type"]
           user_id?: string
         }
@@ -129,6 +199,13 @@ export type Database = {
             referencedRelation: "categories"
             referencedColumns: ["id", "user_id", "type"]
           },
+          {
+            foreignKeyName: "transactions_paid_by_fkey"
+            columns: ["paid_by", "user_id"]
+            isOneToOne: false
+            referencedRelation: "contacts"
+            referencedColumns: ["id", "user_id"]
+          },
         ]
       }
     }
@@ -136,8 +213,25 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      report_summary: {
+      debt_summary: {
         Args: { p_end_date: string; p_start_date: string }
+        Returns: {
+          charged: number
+          charged_count: number
+          closing: number
+          contact_id: string
+          opening: number
+          repaid: number
+          repaid_count: number
+        }[]
+      }
+      report_summary: {
+        Args: {
+          p_end_date: string
+          p_filter_payer?: boolean
+          p_paid_by?: string
+          p_start_date: string
+        }
         Returns: {
           category_id: string
           total: number

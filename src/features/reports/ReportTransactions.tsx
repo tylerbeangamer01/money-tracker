@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Button } from '@/components/ui/Button'
 import { Card } from '@/components/ui/Card'
+import type { PayerFilter } from '@/features/contacts/payer'
 import { TransactionItem } from '@/features/transactions/TransactionItem'
 import { useTransactionsInRange } from '@/features/transactions/hooks'
 import { cn } from '@/lib/cn'
@@ -10,15 +11,24 @@ const PAGE_SIZE = 20
 interface ReportTransactionsProps {
   startDate: string
   endDate: string
+  payer: PayerFilter
   categoryNames: Map<string, string>
+  contactNames: Map<string, string>
 }
 
 /** Read-only, paginated list of the transactions in a report's date range. */
-export function ReportTransactions({ startDate, endDate, categoryNames }: ReportTransactionsProps) {
+export function ReportTransactions({
+  startDate,
+  endDate,
+  payer,
+  categoryNames,
+  contactNames,
+}: ReportTransactionsProps) {
   const [page, setPage] = useState(0)
   const { data, isPending, isPlaceholderData, error } = useTransactionsInRange(
     startDate,
     endDate,
+    payer,
     page,
     PAGE_SIZE,
   )
@@ -55,6 +65,7 @@ export function ReportTransactions({ startDate, endDate, categoryNames }: Report
               key={t.id}
               transaction={t}
               categoryName={categoryNames.get(t.category_id) ?? 'Unknown category'}
+              paidByName={t.paid_by ? (contactNames.get(t.paid_by) ?? 'Unknown') : undefined}
               showYear
             />
           ))}
