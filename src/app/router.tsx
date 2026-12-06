@@ -9,22 +9,25 @@ import { ReportDetailPage } from '@/pages/ReportDetailPage'
 import { ReportsPage } from '@/pages/ReportsPage'
 import { TransactionsPage } from '@/pages/TransactionsPage'
 
-export const router = createBrowserRouter([
-  { path: '/login', element: <LoginPage /> },
-  {
-    path: '/',
-    element: (
-      <RequireAuth>
-        <AppLayout />
-      </RequireAuth>
-    ),
-    children: [
-      { index: true, element: <DashboardPage /> },
-      { path: 'transactions', element: <TransactionsPage /> },
-      { path: 'categories', element: <CategoriesPage /> },
-      { path: 'reports', element: <ReportsPage /> },
-      { path: 'reports/:id', element: <ReportDetailPage /> },
-      { path: '*', element: <NotFoundPage /> },
-    ],
-  },
-])
+export const router = createBrowserRouter(
+  [
+    { path: '/login', element: <LoginPage /> },
+    {
+      path: '/',
+      element: (
+        <RequireAuth>
+          <AppLayout />
+        </RequireAuth>
+      ),
+      children: [
+        { index: true, element: <DashboardPage /> },
+        { path: 'transactions', element: <TransactionsPage /> },
+        { path: 'categories', element: <CategoriesPage /> },
+        { path: 'reports', element: <ReportsPage /> },
+        { path: 'reports/:id', element: <ReportDetailPage /> },
+        { path: '*', element: <NotFoundPage /> },
+      ],
+    },
+  ],
+  { basename: import.meta.env.BASE_URL },
+)
