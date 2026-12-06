@@ -1,8 +1,9 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import {
   createTransaction,
   deleteTransaction,
   listTransactions,
+  listTransactionsInRange,
   updateTransaction,
 } from '@/features/transactions/api'
 
@@ -12,6 +13,20 @@ export function useTransactions(month: string) {
   return useQuery({
     queryKey: [...transactionsQueryKey, month],
     queryFn: () => listTransactions(month),
+  })
+}
+
+export function useTransactionsInRange(
+  startDate: string,
+  endDate: string,
+  page: number,
+  pageSize: number,
+) {
+  return useQuery({
+    queryKey: [...transactionsQueryKey, 'range', startDate, endDate, page, pageSize],
+    queryFn: () => listTransactionsInRange(startDate, endDate, page, pageSize),
+    // Keep showing the current page while the next one loads.
+    placeholderData: keepPreviousData,
   })
 }
 

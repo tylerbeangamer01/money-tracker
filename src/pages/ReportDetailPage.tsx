@@ -4,6 +4,7 @@ import { Button } from '@/components/ui/Button'
 import { useCategories } from '@/features/categories/hooks'
 import { ReportForm } from '@/features/reports/ReportForm'
 import { ReportSummary } from '@/features/reports/ReportSummary'
+import { ReportTransactions } from '@/features/reports/ReportTransactions'
 import { reportErrorMessage } from '@/features/reports/errors'
 import { useDeleteReport, useReport } from '@/features/reports/hooks'
 import { formatFullDate } from '@/lib/date'
@@ -71,6 +72,14 @@ export function ReportDetailPage() {
       )}
 
       <ReportSummary
+        startDate={data.start_date}
+        endDate={data.end_date}
+        categoryNames={categoryNames}
+      />
+
+      {/* Keyed by range so editing the report's dates starts again from page 1. */}
+      <ReportTransactions
+        key={`${data.start_date}_${data.end_date}`}
         startDate={data.start_date}
         endDate={data.end_date}
         categoryNames={categoryNames}

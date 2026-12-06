@@ -19,6 +19,31 @@ export async function listTransactions(month: string): Promise<Transaction[]> {
   return data
 }
 
+/**
+ * One page of transactions between two dates (both inclusive), newest first.
+ * Pages are 0-based; `pageSize` must stay within the API's `max_rows` (1000).
+ */
+export async function listTransactionsInRange(
+  startDate: string,
+  endDate: string,
+  page: number,
+  pageSize: number,
+): Promise<{ rows: Transaction[]; total: number }> {
+  const from = page * pageSize
+  const { data, count, error } = await supabase
+    .from('transactions')
+    .select('*', { count: 'exact' })
+    .gte('date', startDate)
+    .lte('date', endDate)
+    .order('date', { ascending: false })
+    .order('created_at', { ascending: false })
+    // Tie-breaker so rows never shift between pages.
+    .order('id', { ascending: false })
+    .range(from, from + pageSize - 1)
+  if (error) throw error
+  return { rows: data, total: count ?? 0 }
+}
+
 export async function createTransaction(input: TransactionInput) {
   const { data, error } = await supabase.from('transactions').insert(input).select().single()
   if (error) throw error
