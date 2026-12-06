@@ -15,3 +15,8 @@ export type TransactionUpdate = TablesUpdate<'transactions'>
 
 export type Report = Tables<'reports'>
 export type ReportInsert = TablesInsert<'reports'>
+
+export type Contact = Tables<'contacts'>
+
+export type Repayment = Tables<'repayments'>
+export type RepaymentInsert = TablesInsert<'repayments'>

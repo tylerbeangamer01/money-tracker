@@ -9,6 +9,8 @@ import type { Transaction } from '@/types/transaction'
 interface TransactionItemProps {
   transaction: Transaction
   categoryName: string
+  /** Name of the person who paid, when it was not the user. */
+  paidByName?: string
   isEditing?: boolean
   /** Omit to render a read-only row without Edit/Delete. */
   onEdit?: () => void
@@ -19,6 +21,7 @@ interface TransactionItemProps {
 export function TransactionItem({
   transaction,
   categoryName,
+  paidByName,
   isEditing = false,
   onEdit,
   showYear = false,
@@ -39,7 +42,14 @@ export function TransactionItem({
           {showYear ? formatFullDate(transaction.date) : formatDate(transaction.date)}
         </span>
         <div className="min-w-0 flex-1">
-          <p className="truncate">{categoryName}</p>
+          <p className="truncate">
+            {categoryName}
+            {paidByName && (
+              <span className="ml-2 rounded bg-amber-50 px-1.5 py-0.5 text-xs text-amber-700">
+                Paid by {paidByName}
+              </span>
+            )}
+          </p>
           {transaction.note && (
             <p className="truncate text-sm text-slate-500">{transaction.note}</p>
           )}

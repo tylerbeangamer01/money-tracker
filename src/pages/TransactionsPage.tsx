@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Button } from '@/components/ui/Button'
 import { Card } from '@/components/ui/Card'
 import { useCategories } from '@/features/categories/hooks'
+import { useContacts } from '@/features/contacts/hooks'
 import { TransactionForm } from '@/features/transactions/TransactionForm'
 import { TransactionItem } from '@/features/transactions/TransactionItem'
 import { useTransactions } from '@/features/transactions/hooks'
@@ -12,10 +13,11 @@ export function TransactionsPage() {
   const [month, setMonth] = useState(() => monthOf(today()))
   const [editing, setEditing] = useState<Transaction | null>(null)
   const categories = useCategories()
+  const contacts = useContacts()
   const transactions = useTransactions(month)
 
-  const isPending = categories.isPending || transactions.isPending
-  const error = categories.error ?? transactions.error
+  const isPending = categories.isPending || contacts.isPending || transactions.isPending
+  const error = categories.error ?? contacts.error ?? transactions.error
   const list = transactions.data ?? []
 
   function changeMonth(delta: number) {
@@ -35,15 +37,17 @@ export function TransactionsPage() {
   }
 
   const categoryNames = new Map(categories.data?.map((c) => [c.id, c.name]))
+  const contactNames = new Map(contacts.data?.map((c) => [c.id, c.name]))
 
   return (
     <div className="space-y-4">
       <h1 className="text-2xl font-semibold">Transactions</h1>
 
-      {categories.data && (
+      {categories.data && contacts.data && (
         <TransactionForm
           key={editing?.id ?? 'new'}
           categories={categories.data}
+          contacts={contacts.data}
           transaction={editing ?? undefined}
           onSaved={handleSaved}
           onCancel={() => setEditing(null)}
@@ -74,6 +78,7 @@ export function TransactionsPage() {
                 key={t.id}
                 transaction={t}
                 categoryName={categoryNames.get(t.category_id) ?? 'Unknown category'}
+                paidByName={t.paid_by ? (contactNames.get(t.paid_by) ?? 'Unknown') : undefined}
                 isEditing={editing?.id === t.id}
                 onEdit={() => handleEdit(t)}
               />

@@ -9,7 +9,7 @@ import { transactionErrorMessage } from '@/features/transactions/errors'
 import { useCreateTransaction, useUpdateTransaction } from '@/features/transactions/hooks'
 import { cn } from '@/lib/cn'
 import { today } from '@/lib/date'
-import type { Category, Transaction, TransactionType } from '@/types/transaction'
+import type { Category, Contact, Transaction, TransactionType } from '@/types/transaction'
 
 const types: { value: TransactionType; label: string; activeClass: string }[] = [
   { value: 'expense', label: 'Expense', activeClass: 'text-expense' },
@@ -18,6 +18,8 @@ const types: { value: TransactionType; label: string; activeClass: string }[] = 
 
 interface TransactionFormProps {
   categories: Category[]
+  /** People who can pay for an expense on the user's behalf. */
+  contacts: Contact[]
   /** When set, the form edits this transaction. Pass a matching `key` to reset the fields. */
   transaction?: Transaction
   onSaved: (transaction: Transaction) => void
@@ -26,6 +28,7 @@ interface TransactionFormProps {
 
 export function TransactionForm({
   categories,
+  contacts,
   transaction,
   onSaved,
   onCancel,
@@ -35,6 +38,8 @@ export function TransactionForm({
   const [categoryId, setCategoryId] = useState(transaction?.category_id ?? '')
   const [date, setDate] = useState(transaction?.date ?? today())
   const [note, setNote] = useState(transaction?.note ?? '')
+  // '' = paid by the user.
+  const [paidBy, setPaidBy] = useState(transaction?.paid_by ?? '')
   const create = useCreateTransaction()
   const update = useUpdateTransaction()
   const isPending = create.isPending || update.isPending
@@ -47,6 +52,8 @@ export function TransactionForm({
     setType(next)
     // Categories belong to one type, so the current choice is no longer valid.
     setCategoryId('')
+    // Only expenses can be paid by someone else.
+    setPaidBy('')
   }
 
   function handleSubmit(e: FormEvent<HTMLFormElement>) {
@@ -57,6 +64,7 @@ export function TransactionForm({
       category_id: categoryId,
       date,
       note: note.trim() || null,
+      paid_by: type === 'expense' && paidBy ? paidBy : null,
     }
     if (transaction) {
       update.mutate({ id: transaction.id, input }, { onSuccess: onSaved })
@@ -95,7 +103,12 @@ export function TransactionForm({
           </div>
         </div>
 
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        <div
+          className={cn(
+            'grid gap-3 sm:grid-cols-2',
+            type === 'expense' ? 'lg:grid-cols-5' : 'lg:grid-cols-4',
+          )}
+        >
           <label className="block space-y-1">
             <span className="text-sm text-slate-600">Amount (₫)</span>
             <Input
@@ -128,6 +141,19 @@ export function TransactionForm({
             <span className="text-sm text-slate-600">Date</span>
             <Input type="date" required value={date} onChange={(e) => setDate(e.target.value)} />
           </label>
+          {type === 'expense' && (
+            <label className="block space-y-1">
+              <span className="text-sm text-slate-600">Paid by</span>
+              <Select value={paidBy} onChange={(e) => setPaidBy(e.target.value)}>
+                <option value="">Me</option>
+                {contacts.map((c) => (
+                  <option key={c.id} value={c.id}>
+                    {c.name}
+                  </option>
+                ))}
+              </Select>
+            </label>
+          )}
           <label className="block space-y-1">
             <span className="text-sm text-slate-600">Note</span>
             <Input placeholder="Optional" value={note} onChange={(e) => setNote(e.target.value)} />

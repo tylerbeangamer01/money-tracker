@@ -3,7 +3,7 @@ export function transactionErrorMessage(error: unknown): string {
   const { code, message } = (error ?? {}) as { code?: string; message?: string }
   switch (code) {
     case '23503': // foreign_key_violation
-      return 'This category no longer exists. Please pick another one.'
+      return 'This category or person no longer exists. Please pick another one.'
     case '23514': // check_violation
       return 'Amount must be greater than 0.'
     case '22003': // numeric_value_out_of_range

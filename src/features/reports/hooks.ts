@@ -7,6 +7,7 @@ import {
   listReports,
   updateReport,
 } from '@/features/reports/api'
+import { serializePayer, type PayerFilter } from '@/features/contacts/payer'
 import { transactionsQueryKey } from '@/features/transactions/hooks'
 
 export const reportsQueryKey = ['reports'] as const
@@ -23,10 +24,10 @@ export function useReport(id: string) {
  * Keyed under `transactions` so adding, editing or deleting a transaction
  * refreshes every open summary (see useInvalidateTransactions).
  */
-export function useReportSummary(startDate: string, endDate: string) {
+export function useReportSummary(startDate: string, endDate: string, payer: PayerFilter) {
   return useQuery({
-    queryKey: [...transactionsQueryKey, 'summary', startDate, endDate],
-    queryFn: () => getReportSummary(startDate, endDate),
+    queryKey: [...transactionsQueryKey, 'summary', startDate, endDate, serializePayer(payer)],
+    queryFn: () => getReportSummary(startDate, endDate, payer),
   })
 }
 
