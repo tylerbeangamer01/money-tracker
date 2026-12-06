@@ -63,6 +63,33 @@ export type Database = {
         }
         Relationships: []
       }
+      reports: {
+        Row: {
+          created_at: string
+          end_date: string
+          id: string
+          name: string
+          start_date: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          end_date: string
+          id?: string
+          name: string
+          start_date: string
+          user_id?: string
+        }
+        Update: {
+          created_at?: string
+          end_date?: string
+          id?: string
+          name?: string
+          start_date?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       transactions: {
         Row: {
           amount: number
@@ -109,7 +136,15 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      report_summary: {
+        Args: { p_end_date: string; p_start_date: string }
+        Returns: {
+          category_id: string
+          total: number
+          tx_count: number
+          type: Database["public"]["Enums"]["transaction_type"]
+        }[]
+      }
     }
     Enums: {
       transaction_type: "income" | "expense"
