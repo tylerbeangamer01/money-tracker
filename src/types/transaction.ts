@@ -12,3 +12,6 @@ export type CategoryUpdate = TablesUpdate<'categories'>
 export type Transaction = Tables<'transactions'>
 export type TransactionInsert = TablesInsert<'transactions'>
 export type TransactionUpdate = TablesUpdate<'transactions'>
+
+export type Report = Tables<'reports'>
+export type ReportInsert = TablesInsert<'reports'>

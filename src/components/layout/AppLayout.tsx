@@ -7,6 +7,7 @@ const navItems = [
   { to: '/', label: 'Overview' },
   { to: '/transactions', label: 'Transactions' },
   { to: '/categories', label: 'Categories' },
+  { to: '/reports', label: 'Reports' },
 ]
 
 export function AppLayout() {
@@ -21,7 +22,7 @@ export function AppLayout() {
             <NavLink
               key={item.to}
               to={item.to}
-              end
+              end={item.to === '/'}
               className={({ isActive }) =>
                 cn(
                   'text-sm text-slate-500 hover:text-slate-900',
